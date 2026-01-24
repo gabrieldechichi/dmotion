@@ -1,7 +1,7 @@
 fileFormatVersion: 2
 guid: e85fcd9ca6df94743bdc9cc9c67a5a89
 ModelImporter:
-  serializedVersion: 21300
+  serializedVersion: 24200
   internalIDToNameTable:
   - first:
       74: 416870459326255563
@@ -17,7 +17,7 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: lpRobot
-    second: {fileID: 2100000, guid: 9f848c0667198d1488b576c4b15f1def, type: 2}
+    second: {fileID: 2100000, guid: 0cfcca6595724ed43a9b4d4aeb658690, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
@@ -30,8 +30,6 @@ ModelImporter:
     optimizeGameObjects: 1
     removeConstantScaleCurves: 1
     motionNodeName: 
-    rigImportErrors: 
-    rigImportWarnings: 
     animationImportErrors: 
     animationImportWarnings: 
     animationRetargetingWarnings: 
@@ -43,7 +41,64 @@ ModelImporter:
     animationPositionError: 0.5
     animationScaleError: 0.5
     animationWrapMode: 0
-    extraExposedTransformPaths: []
+    extraExposedTransformPaths:
+    - robot_lp
+    - lpBip
+    - lpBip/lpBip Footsteps
+    - lpBip/lpBip Pelvis
+    - lpBip/lpBip Pelvis/lpBip Spine
+    - lpBip/lpBip Pelvis/lpBip Spine/lpBip Spine1
+    - lpBip/lpBip Pelvis/lpBip Spine/lpBip Spine1/lpBip Neck
+    - lpBip/lpBip Pelvis/lpBip Spine/lpBip Spine1/lpBip Neck/lpBip Head
+    - lpBip/lpBip Pelvis/lpBip Spine/lpBip Spine1/lpBip Neck/lpBip Head/lpBip HeadNub
+    - lpBip/lpBip Pelvis/lpBip Spine/lpBip Spine1/lpBip L Clavicle
+    - lpBip/lpBip Pelvis/lpBip Spine/lpBip Spine1/lpBip L Clavicle/lpBip L UpperArm
+    - lpBip/lpBip Pelvis/lpBip Spine/lpBip Spine1/lpBip L Clavicle/lpBip L UpperArm/lpBip
+      L Forearm
+    - lpBip/lpBip Pelvis/lpBip Spine/lpBip Spine1/lpBip L Clavicle/lpBip L UpperArm/lpBip
+      L Forearm/lpBip L Hand
+    - lpBip/lpBip Pelvis/lpBip Spine/lpBip Spine1/lpBip L Clavicle/lpBip L UpperArm/lpBip
+      L Forearm/lpBip L Hand/lpBip L Finger0
+    - lpBip/lpBip Pelvis/lpBip Spine/lpBip Spine1/lpBip L Clavicle/lpBip L UpperArm/lpBip
+      L Forearm/lpBip L Hand/lpBip L Finger0/lpBip L Finger01
+    - lpBip/lpBip Pelvis/lpBip Spine/lpBip Spine1/lpBip L Clavicle/lpBip L UpperArm/lpBip
+      L Forearm/lpBip L Hand/lpBip L Finger0/lpBip L Finger01/lpBip L Finger0Nub
+    - lpBip/lpBip Pelvis/lpBip Spine/lpBip Spine1/lpBip L Clavicle/lpBip L UpperArm/lpBip
+      L Forearm/lpBip L Hand/lpBip L Finger1
+    - lpBip/lpBip Pelvis/lpBip Spine/lpBip Spine1/lpBip L Clavicle/lpBip L UpperArm/lpBip
+      L Forearm/lpBip L Hand/lpBip L Finger1/lpBip L Finger11
+    - lpBip/lpBip Pelvis/lpBip Spine/lpBip Spine1/lpBip L Clavicle/lpBip L UpperArm/lpBip
+      L Forearm/lpBip L Hand/lpBip L Finger1/lpBip L Finger11/lpBip L Finger1Nub
+    - lpBip/lpBip Pelvis/lpBip Spine/lpBip Spine1/lpBip R Clavicle
+    - lpBip/lpBip Pelvis/lpBip Spine/lpBip Spine1/lpBip R Clavicle/lpBip R UpperArm
+    - lpBip/lpBip Pelvis/lpBip Spine/lpBip Spine1/lpBip R Clavicle/lpBip R UpperArm/lpBip
+      R Forearm
+    - lpBip/lpBip Pelvis/lpBip Spine/lpBip Spine1/lpBip R Clavicle/lpBip R UpperArm/lpBip
+      R Forearm/lpBip R Hand
+    - lpBip/lpBip Pelvis/lpBip Spine/lpBip Spine1/lpBip R Clavicle/lpBip R UpperArm/lpBip
+      R Forearm/lpBip R Hand/lpBip R Finger0
+    - lpBip/lpBip Pelvis/lpBip Spine/lpBip Spine1/lpBip R Clavicle/lpBip R UpperArm/lpBip
+      R Forearm/lpBip R Hand/lpBip R Finger0/lpBip R Finger01
+    - lpBip/lpBip Pelvis/lpBip Spine/lpBip Spine1/lpBip R Clavicle/lpBip R UpperArm/lpBip
+      R Forearm/lpBip R Hand/lpBip R Finger0/lpBip R Finger01/lpBip R Finger0Nub
+    - lpBip/lpBip Pelvis/lpBip Spine/lpBip Spine1/lpBip R Clavicle/lpBip R UpperArm/lpBip
+      R Forearm/lpBip R Hand/lpBip R Finger1
+    - lpBip/lpBip Pelvis/lpBip Spine/lpBip Spine1/lpBip R Clavicle/lpBip R UpperArm/lpBip
+      R Forearm/lpBip R Hand/lpBip R Finger1/lpBip R Finger11
+    - lpBip/lpBip Pelvis/lpBip Spine/lpBip Spine1/lpBip R Clavicle/lpBip R UpperArm/lpBip
+      R Forearm/lpBip R Hand/lpBip R Finger1/lpBip R Finger11/lpBip R Finger1Nub
+    - lpBip/lpBip Pelvis/lpBip L Thigh
+    - lpBip/lpBip Pelvis/lpBip L Thigh/lpBip L Calf
+    - lpBip/lpBip Pelvis/lpBip L Thigh/lpBip L Calf/lpBip L Foot
+    - lpBip/lpBip Pelvis/lpBip L Thigh/lpBip L Calf/lpBip L Foot/lpBip L Toe0
+    - lpBip/lpBip Pelvis/lpBip L Thigh/lpBip L Calf/lpBip L Foot/lpBip L Toe0/lpBip
+      L Toe0Nub
+    - lpBip/lpBip Pelvis/lpBip R Thigh
+    - lpBip/lpBip Pelvis/lpBip R Thigh/lpBip R Calf
+    - lpBip/lpBip Pelvis/lpBip R Thigh/lpBip R Calf/lpBip R Foot
+    - lpBip/lpBip Pelvis/lpBip R Thigh/lpBip R Calf/lpBip R Foot/lpBip R Toe0
+    - lpBip/lpBip Pelvis/lpBip R Thigh/lpBip R Calf/lpBip R Foot/lpBip R Toe0/lpBip
+      R Toe0Nub
     extraUserProperties: []
     clipAnimations:
     - serializedVersion: 16
@@ -112,6 +167,7 @@ ModelImporter:
     addColliders: 0
     useSRGBMaterialColor: 1
     sortHierarchyByName: 1
+    importPhysicalCameras: 1
     importVisibility: 1
     importBlendShapes: 1
     importCameras: 1
@@ -129,6 +185,9 @@ ModelImporter:
     maxBonesPerVertex: 4
     minBoneWeight: 0.001
     optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
     meshOptimizationFlags: -1
     indexFormat: 0
     secondaryUVAngleDistortion: 8
@@ -139,6 +198,7 @@ ModelImporter:
     secondaryUVMinObjectScale: 1
     secondaryUVPackMargin: 4
     useFileScale: 1
+    strictVertexDataChecks: 0
   tangentSpace:
     normalSmoothAngle: 60
     normalImportMode: 0
@@ -603,6 +663,7 @@ ModelImporter:
   humanoidOversampling: 1
   avatarSetup: 1
   addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 0
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
   userData: 

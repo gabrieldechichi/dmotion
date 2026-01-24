@@ -1,5 +1,6 @@
 using Unity.Entities;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace DMotion.Samples.PlayClipsThroughCode
 {
@@ -16,8 +17,11 @@ namespace DMotion.Samples.PlayClipsThroughCode
 
         public void OnUpdate(ref SystemState state)
         {
-            var playWalk = Input.GetKeyDown(KeyCode.Alpha1);
-            var playRun = Input.GetKeyDown(KeyCode.Alpha2);
+            var keyboard = Keyboard.current;
+            if (keyboard == null) return;
+
+            var playWalk = keyboard.digit1Key.wasPressedThisFrame;
+            var playRun = keyboard.digit2Key.wasPressedThisFrame;
 
             foreach (var (playSingleClipRequest, playClipsComponent) in
                      SystemAPI.Query<RefRW<PlaySingleClipRequest>, PlayClipsThroughCodeComponent>())

@@ -1,5 +1,4 @@
-﻿using System;
-using System.Linq;
+using System;
 using DMotion.Authoring;
 using UnityEditor;
 using UnityEngine;
@@ -10,13 +9,21 @@ namespace DMotion.Editor
     internal class TransitionConditionPropertyDrawer : PropertyDrawer
     {
         private ObjectReferencePopupSelector<AnimationParameterAsset> parameterPopupSelector;
+        private UnityEngine.Object cachedTarget;
 
         public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
         {
-            if (parameterPopupSelector == null)
+            // Recreate selector if target changed (drawer instances are reused)
+            // Parameters are sub-assets of StateMachineAsset, not AnimationStateAsset
+            // So we need to find the main asset (StateMachineAsset) from the sub-asset
+            var currentTarget = property.serializedObject.targetObject;
+            var mainAsset = GetMainAsset(currentTarget);
+            
+            if (parameterPopupSelector == null || cachedTarget != mainAsset)
             {
+                cachedTarget = mainAsset;
                 parameterPopupSelector =
-                    new SubAssetReferencePopupSelector<AnimationParameterAsset>(property.serializedObject.targetObject,
+                    new SubAssetReferencePopupSelector<AnimationParameterAsset>(mainAsset,
                         typeof(BoolParameterAsset),
                         typeof(IntParameterAsset));
             }
@@ -27,7 +34,15 @@ namespace DMotion.Editor
 
             if (parameterProperty.objectReferenceValue == null)
             {
-                parameterPopupSelector.OnGUI(position, parameterProperty, GUIContent.none);
+                // Check if there are any parameters available
+                if (!parameterPopupSelector.HasOptions)
+                {
+                    EditorGUI.LabelField(position, "No Bool/Int parameters defined", EditorStyles.helpBox);
+                }
+                else
+                {
+                    parameterPopupSelector.OnGUI(position, parameterProperty, GUIContent.none);
+                }
             }
             else
             {
@@ -59,7 +74,7 @@ namespace DMotion.Editor
             SerializedProperty comparisonValueProperty,
             SerializedProperty comparisonModeProperty)
         {
-            var rects = position.HorizontalLayout(0.7f, 0.3f).ToArray();
+            var rects = position.HorizontalLayout2(0.7f, 0.3f);
             parameterPopupSelector.OnGUI(rects[0], parameterProperty, GUIContent.none);
 
             var enumValue = (BoolConditionComparison)EditorGUI.EnumPopup(rects[1],
@@ -72,7 +87,7 @@ namespace DMotion.Editor
             SerializedProperty comparisonValueProperty,
             SerializedProperty comparisonModeProperty)
         {
-            var rects = position.HorizontalLayout(0.4f, 0.4f, 0.2f).ToArray();
+            var rects = position.HorizontalLayout3(0.4f, 0.4f, 0.2f);
             parameterPopupSelector.OnGUI(rects[0], parameterProperty, GUIContent.none);
 
             var enumValue = (IntConditionComparison)EditorGUI.EnumPopup(rects[1],
@@ -89,7 +104,7 @@ namespace DMotion.Editor
             SerializedProperty comparisonValueProperty,
             SerializedProperty comparisonModeProperty)
         {
-            var rects = position.HorizontalLayout(0.3f, 0.2f, 0.3f).ToArray();
+            var rects = position.HorizontalLayout3(0.3f, 0.2f, 0.3f);
             parameterPopupSelector.OnGUI(rects[0], parameterProperty, GUIContent.none);
 
             var comparisonEnumValue = (IntConditionComparison)EditorGUI.EnumPopup(rects[1],
@@ -103,6 +118,16 @@ namespace DMotion.Editor
         public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
         {
             return EditorGUIUtility.singleLineHeight;
+        }
+
+        private static UnityEngine.Object GetMainAsset(UnityEngine.Object obj)
+        {
+            var path = AssetDatabase.GetAssetPath(obj);
+            if (string.IsNullOrEmpty(path))
+                return obj;
+            
+            var mainAsset = AssetDatabase.LoadMainAssetAtPath(path);
+            return mainAsset != null ? mainAsset : obj;
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿using System.Runtime.CompilerServices;
+using System.Runtime.CompilerServices;
 using Latios.Kinemation;
 using Unity.Collections;
 using Unity.Entities;
@@ -16,7 +16,8 @@ namespace DMotion
             BlobAssetReference<ClipEventsBlob> clipEvents,
             ref DynamicBuffer<LinearBlendStateMachineState> linearBlendStates,
             ref DynamicBuffer<AnimationState> animationStates,
-            ref DynamicBuffer<ClipSampler> samplers)
+            ref DynamicBuffer<ClipSampler> samplers,
+            float finalSpeed)
         {
             var linearBlendState = new LinearBlendStateMachineState
             {
@@ -46,8 +47,14 @@ namespace DMotion
             }
 
             var animationStateIndex = AnimationState.New(ref animationStates, ref samplers, newSamplers,
-                linearBlendState.StateBlob.Speed,
+                finalSpeed,
                 linearBlendState.StateBlob.Loop);
+
+            if (animationStateIndex < 0)
+            {
+                // Failed to allocate - return invalid state (caller should check validity)
+                return default;
+            }
 
             linearBlendState.AnimationStateId = animationStates[animationStateIndex].Id;
             linearBlendStates.Add(linearBlendState);
@@ -57,13 +64,33 @@ namespace DMotion
 
         internal static void ExtractLinearBlendVariablesFromStateMachine(
             in LinearBlendStateMachineState linearBlendState,
-            in DynamicBuffer<FloatParameter> blendParameters,
+            in DynamicBuffer<FloatParameter> floatParameters,
+            in DynamicBuffer<IntParameter> intParameters,
             out float blendRatio,
             out NativeArray<float> thresholds,
             out NativeArray<float> speeds)
         {
             ref var linearBlendBlob = ref linearBlendState.LinearBlendBlob;
-            blendRatio = blendParameters[linearBlendBlob.BlendParameterIndex].Value;
+            
+            if (linearBlendBlob.UsesIntParameter)
+            {
+                // Read Int parameter and normalize to 0-1 range
+                var intValue = intParameters[linearBlendBlob.BlendParameterIndex].Value;
+                var rangeMin = linearBlendBlob.IntRangeMin;
+                var rangeMax = linearBlendBlob.IntRangeMax;
+                var range = rangeMax - rangeMin;
+                
+                // Normalize: (value - min) / (max - min), clamped to 0-1
+                blendRatio = range > 0 
+                    ? math.saturate((float)(intValue - rangeMin) / range)
+                    : 0f;
+            }
+            else
+            {
+                // Read Float parameter directly
+                blendRatio = floatParameters[linearBlendBlob.BlendParameterIndex].Value;
+            }
+            
             thresholds = CollectionUtils.AsArray(ref linearBlendBlob.SortedClipThresholds);
             speeds = CollectionUtils.AsArray(ref linearBlendBlob.SortedClipSpeeds);
         }

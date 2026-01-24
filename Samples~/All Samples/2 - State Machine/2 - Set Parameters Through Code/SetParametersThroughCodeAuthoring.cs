@@ -12,7 +12,8 @@ namespace DMotion.Samples.StateMachine
     {
         public override void Bake(SetParametersThroughCodeAuthoring authoring)
         {
-            AddComponent<SetParametersThroughCodeSample>();
+            var entity = GetEntity(TransformUsageFlags.Dynamic);
+            AddComponent<SetParametersThroughCodeSample>(entity);
         }
     }
 }

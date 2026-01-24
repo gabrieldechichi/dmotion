@@ -1,10 +1,10 @@
-﻿using Unity.Burst;
+using Unity.Burst;
 using Unity.Entities;
 using Unity.Transforms;
 
 namespace DMotion
 {
-    [UpdateInGroup(typeof(TransformSystemGroup))]
+    [UpdateInGroup(typeof(SimulationSystemGroup), OrderLast = true)]
     [UpdateBefore(typeof(AnimationStateMachineSystem))]
     [RequireMatchingQueriesForUpdate]
     [BurstCompile]
@@ -53,7 +53,7 @@ namespace DMotion
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
-            new PlaySingleClipJob().ScheduleParallel();
+            state.Dependency = new PlaySingleClipJob().ScheduleParallel(state.Dependency);
         }
     }
 }

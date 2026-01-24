@@ -12,11 +12,12 @@ namespace DMotion
             BlobAssetReference<ClipEventsBlob> clipEvents,
             ref DynamicBuffer<SingleClipState> singleClips,
             ref DynamicBuffer<AnimationState> animationStates,
-            ref DynamicBuffer<ClipSampler> samplers)
+            ref DynamicBuffer<ClipSampler> samplers,
+            float finalSpeed)
         {
             ref var state = ref stateMachineBlob.Value.States[stateIndex];
             var singleClipState = stateMachineBlob.Value.SingleClipStates[state.StateIndex];
-            return New(singleClipState.ClipIndex, state.Speed, state.Loop,
+            return New(singleClipState.ClipIndex, finalSpeed, state.Loop,
                 clips,
                 clipEvents,
                 ref singleClips,
@@ -34,8 +35,6 @@ namespace DMotion
             ref DynamicBuffer<AnimationState> animationStates,
             ref DynamicBuffer<ClipSampler> samplers)
         {
-            var singleClipState = new SingleClipState();
-
             var newSampler = new ClipSampler
             {
                 ClipIndex = clipIndex,
@@ -47,7 +46,16 @@ namespace DMotion
             };
 
             var animationStateIndex = AnimationState.New(ref animationStates, ref samplers, newSampler, speed, loop);
-            singleClipState.AnimationStateId = animationStates[animationStateIndex].Id;
+            if (animationStateIndex < 0)
+            {
+                // Failed to allocate - return invalid state (caller should check IsValid)
+                return default;
+            }
+
+            var singleClipState = new SingleClipState
+            {
+                AnimationStateId = animationStates[animationStateIndex].Id
+            };
             singleClips.Add(singleClipState);
             return singleClipState;
         }

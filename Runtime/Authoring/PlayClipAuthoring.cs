@@ -1,4 +1,4 @@
-﻿using Latios.Authoring;
+using Latios.Authoring;
 using Latios.Kinemation;
 using Unity.Entities;
 using UnityEngine;
@@ -47,7 +47,7 @@ namespace DMotion.Authoring
             }
 
             var clip = authoring.Clip;
-            BakeData.Owner = baker.GetEntity(authoring.Owner);
+            BakeData.Owner = baker.GetEntity(authoring.Owner, TransformUsageFlags.Dynamic);
             BakeData.ClipsBlobHandle = baker.RequestCreateBlobAsset(authoring.Animator, clip.Clip);
             BakeData.ClipEventsBlobHandle =
                 baker.RequestCreateBlobAsset(clip.Clip);
@@ -91,11 +91,9 @@ namespace DMotion.Authoring
                         ref animationStates,
                         ref clipSamplers);
 
-                    entityManager.SetComponentData(entity, new AnimationStateTransitionRequest
-                    {
-                        AnimationStateId = (sbyte)singleClipState.AnimationStateId,
-                        TransitionDuration = 0
-                    });
+                    entityManager.SetComponentData(entity, AnimationStateTransitionRequest.New(
+                        singleClipState.AnimationStateId,
+                        transitionDuration: 0));
                 }
             }
         }

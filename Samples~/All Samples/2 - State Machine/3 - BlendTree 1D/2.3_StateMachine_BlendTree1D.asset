@@ -24,7 +24,7 @@ MonoBehaviour:
       ComparisonValue: 0
       ComparisonMode: 1
   StateEditorData:
-    GraphPosition: {x: 486.21912, y: -168.00003}
+    GraphPosition: {x: 475, y: -168}
     Guid: 8dabe05c600200b44ba61a333aa70679
   Clip: {fileID: 11400000, guid: 831d171a8ce1e9d429ae19fbc2d3761e, type: 2}
 --- !u!114 &-3080664789910621499

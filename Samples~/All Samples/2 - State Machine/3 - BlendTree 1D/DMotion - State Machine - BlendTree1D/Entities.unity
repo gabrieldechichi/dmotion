@@ -13,7 +13,7 @@ OcclusionCullingSettings:
 --- !u!104 &2
 RenderSettings:
   m_ObjectHideFlags: 0
-  serializedVersion: 9
+  serializedVersion: 10
   m_Fog: 0
   m_FogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   m_FogMode: 3
@@ -38,13 +38,12 @@ RenderSettings:
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 0}
-  m_IndirectSpecularColor: {r: 0, g: 0, b: 0, a: 1}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
   m_ObjectHideFlags: 0
-  serializedVersion: 12
-  m_GIWorkflowMode: 1
+  serializedVersion: 13
+  m_BakeOnSceneLoad: 0
   m_GISettings:
     serializedVersion: 2
     m_BounceScale: 1
@@ -67,9 +66,6 @@ LightmapSettings:
     m_LightmapParameters: {fileID: 0}
     m_LightmapsBakeMode: 1
     m_TextureCompression: 1
-    m_FinalGather: 0
-    m_FinalGatherFiltering: 1
-    m_FinalGatherRayCount: 256
     m_ReflectionCompression: 2
     m_MixedBakeMode: 2
     m_BakeBackend: 1
@@ -186,6 +182,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: e85fcd9ca6df94743bdc9cc9c67a5a89, type: 3}
       insertIndex: -1
       addedObject: {fileID: 881834652}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: e85fcd9ca6df94743bdc9cc9c67a5a89, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 881834654}
   m_SourcePrefab: {fileID: 100100000, guid: e85fcd9ca6df94743bdc9cc9c67a5a89, type: 3}
 --- !u!1 &881834647 stripped
 GameObject:
@@ -214,3 +213,20 @@ MonoBehaviour:
   StateMachineAsset: {fileID: 11400000, guid: 023bf56ec5100ad42bf46df253be423d, type: 2}
   RootMotionMode: 1
   EnableEvents: 1
+--- !u!114 &881834654
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 881834647}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 259489d5ec6ee1943a16b939bb8bd8bf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DMotion.Samples.StateMachine.BlendTree1D::DMotion.Samples.BlendTree1D.BlendTree1DSampleAuthoring
+--- !u!1660057539 &9223372036854775807
+SceneRoots:
+  m_ObjectHideFlags: 0
+  m_Roots:
+  - {fileID: 881834646}

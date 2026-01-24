@@ -1,5 +1,5 @@
-﻿using System;
-using System.Linq;
+using System;
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -20,24 +20,52 @@ namespace DMotion.Editor
     {
         private Object target;
         private Type[] filterTypes;
+        private string customNoOptionsMessage;
 
         internal SubAssetReferencePopupSelector(Object target, params Type[] filterTypes)
         {
             this.target = target;
             this.filterTypes = filterTypes;
         }
+
+        internal SubAssetReferencePopupSelector(Object target, string noOptionsMessage, params Type[] filterTypes)
+        {
+            this.target = target;
+            this.filterTypes = filterTypes;
+            this.customNoOptionsMessage = noOptionsMessage;
+        }
+
+        protected override string NoOptionsMessage => 
+            string.IsNullOrEmpty(customNoOptionsMessage) ? base.NoOptionsMessage : customNoOptionsMessage;
         
         protected override T[] CollectOptions()
         {
-            var childs = AssetDatabase.LoadAllAssetRepresentationsAtPath(AssetDatabase.GetAssetPath(target))
-                .OfType<T>();
-
-            if (filterTypes != null && filterTypes.Length > 0)
+            var allRepresentations = AssetDatabase.LoadAllAssetRepresentationsAtPath(AssetDatabase.GetAssetPath(target));
+            var result = new List<T>();
+            
+            for (int i = 0; i < allRepresentations.Length; i++)
             {
-                childs = childs.Where(t => filterTypes.Any(f => f.IsInstanceOfType(t)));
+                if (allRepresentations[i] is T typed)
+                {
+                    // Check filter types if specified
+                    if (filterTypes != null && filterTypes.Length > 0)
+                    {
+                        bool passesFilter = false;
+                        for (int j = 0; j < filterTypes.Length; j++)
+                        {
+                            if (filterTypes[j].IsInstanceOfType(typed))
+                            {
+                                passesFilter = true;
+                                break;
+                            }
+                        }
+                        if (!passesFilter) continue;
+                    }
+                    result.Add(typed);
+                }
             }
-
-            return childs.ToArray();
+            
+            return result.ToArray();
         }
     }
 
@@ -50,6 +78,12 @@ namespace DMotion.Editor
     {
         private T[] allAssets;
         private string[] allAssetNameOptions;
+        
+        // Cached single-element array for "no options" popup
+        private string[] _noOptionsArray;
+        
+        internal bool HasOptions => Assets != null && Assets.Length > 0;
+        
         private T[] Assets
         {
             get
@@ -69,20 +103,45 @@ namespace DMotion.Editor
             {
                 if (allAssetNameOptions == null || IsDirty)
                 {
-                    allAssetNameOptions = Assets.Select(e => e.name).ToArray();
+                    var assets = Assets;
+                    allAssetNameOptions = new string[assets.Length];
+                    for (int i = 0; i < assets.Length; i++)
+                    {
+                        allAssetNameOptions[i] = assets[i].name;
+                    }
                 }
                 return allAssetNameOptions;
             }
         }
         
+        // Cached type filter string to avoid per-call allocation
+        private string _typeFilterString;
+        
         protected virtual T[] CollectOptions()
         {
             AssetDatabase.Refresh();
-            var guids = AssetDatabase.FindAssets($"t:{typeof(T).Name}");
-            return guids.Select(g =>
-                    AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(g)))
-                .ToArray();
+            
+            // Cache the type filter string
+            if (_typeFilterString == null)
+            {
+                var sb = StringBuilderCache.Get();
+                sb.Append("t:").Append(typeof(T).Name);
+                _typeFilterString = sb.ToString();
+            }
+            
+            var guids = AssetDatabase.FindAssets(_typeFilterString);
+            var result = new T[guids.Length];
+            for (int i = 0; i < guids.Length; i++)
+            {
+                result[i] = AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(guids[i]));
+            }
+            return result;
         }
+
+        /// <summary>
+        /// Message to display when no options are available. Override to customize.
+        /// </summary>
+        protected virtual string NoOptionsMessage => "No options available";
 
         internal void OnGUI(Rect position, SerializedProperty property, GUIContent label)
         {
@@ -96,6 +155,22 @@ namespace DMotion.Editor
                 
                 position.xMax = prevXMax;
             }
+
+            // Show helpful message when no options are available
+            if (!HasOptions)
+            {
+                // Cache the no-options array to avoid per-frame allocation
+                if (_noOptionsArray == null || _noOptionsArray[0] != NoOptionsMessage)
+                {
+                    _noOptionsArray = new[] { NoOptionsMessage };
+                }
+                using (new EditorGUI.DisabledScope(true))
+                {
+                    EditorGUI.Popup(position, 0, _noOptionsArray);
+                }
+                IsDirty = false;
+                return;
+            }
              
             var currEventName = property.objectReferenceValue as T;
             var index = Array.FindIndex(Assets, e => e == currEventName);
@@ -106,6 +181,6 @@ namespace DMotion.Editor
             }
 
             IsDirty = false;
-        }       
+        }
     }
 }

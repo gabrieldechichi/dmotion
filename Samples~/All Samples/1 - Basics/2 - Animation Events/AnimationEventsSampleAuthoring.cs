@@ -17,7 +17,8 @@ namespace DMotion.Samples.AnimationEvents
     {
         public override void Bake(AnimationEventsSampleAuthoring authoring)
         {
-            AddComponent<AnimationEventsSample>();
+            var entity = GetEntity(TransformUsageFlags.Dynamic);
+            AddComponent<AnimationEventsSample>(entity);
         }
     }
 }

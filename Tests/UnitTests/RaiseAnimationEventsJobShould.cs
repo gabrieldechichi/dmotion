@@ -1,8 +1,7 @@
-﻿using DMotion.Authoring;
+using DMotion.Authoring;
+using Latios.Kinemation;
 using NUnit.Framework;
-using Unity.Collections;
 using Unity.Entities;
-using Unity.Mathematics;
 using UnityEngine;
 
 namespace DMotion.Tests
@@ -70,7 +69,7 @@ namespace DMotion.Tests
         }
 
         [Test(Description =
-            "Events should not be raised when EventTime == Previous Time since they will have already be raised in the previous frameb, when Event Time == Current Time")]
+            "Events should not be raised when EventTime == Previous Time since they will have already be raised in the previous frame, when Event Time == Current Time")]
         public void NotRaise_When_EventTime_Equals_PreviousTime()
         {
             CreateEntityWithClipPlaying(out var newEntity, out var samplerIndex, out var events);
@@ -88,29 +87,9 @@ namespace DMotion.Tests
             AssertNoRaisedEvents(newEntity);
         }
 
-        [Test(Description = "For when the clip loops. Ex: EventTime = 0.1f, Previous Time = 0.9f, Time = 0.2f")]
-        public void Raise_When_EventTime_BetweenCurrentAndPreviousTime()
-        {
-            CreateEntityWithClipPlaying(out var newEntity, out var samplerIndex, out var events);
-            UpdateWorld();
-
-            AssertNoRaisedEvents(newEntity);
-
-            var eventToRaise = events[0];
-            var sampler = manager.GetBuffer<ClipSampler>(newEntity);
-            ref var clip = ref sampler[samplerIndex].Clip;
-
-            var prevTime = clip.duration - math.EPSILON;
-            var time = eventToRaise.ClipTime + math.EPSILON;
-            Assert.Greater(prevTime, time,
-                "This test expect Previous time is greater than Clip Time (clip loops). Something is wrong with the test setup, or the event time");
-            Assert.Less(time, clip.duration,
-                "Event is too near the end of the clip. Please test an event that is close to the beginning of the clip");
-            SetTimeAndPreviousTimeForSampler(newEntity, samplerIndex, prevTime, time);
-
-            UpdateWorld();
-            AssertEventRaised(newEntity, eventToRaise.EventHash);
-        }
+        // NOTE: The looping code path test (Raise_When_EventTime_BetweenCurrentAndPreviousTime) is covered by
+        // AnimationEventsIntegrationTests.Raise_When_EventTime_BetweenCurrentAndPreviousTime_WithRealACLData
+        // which uses real SmartBlobber-baked ACL data.
 
         private void CreateEntityWithClipPlaying(out Entity entity, out int samplerIndex,
             out AnimationClipEvent[] events)
@@ -119,7 +98,7 @@ namespace DMotion.Tests
             AnimationStateMachineConversionUtils.AddSingleClipStateComponents(manager, entity, entity,
                 true, false, RootMotionMode.Disabled);
 
-            //create fake animation clip asset
+            // Create fake animation clip asset
             var animationClipAsset = ScriptableObject.CreateInstance<AnimationClipAsset>();
             {
                 var animationEventName1 = ScriptableObject.CreateInstance<AnimationEventName>();
@@ -144,6 +123,7 @@ namespace DMotion.Tests
 
             var clipEventsBlob =
                 ClipEventsAuthoringUtils.CreateClipEventsBlob(new[] { animationClipAsset });
+            TrackBlob(clipEventsBlob);
 
             Assert.AreEqual(1, clipEventsBlob.Value.ClipEvents.Length);
             Assert.AreEqual(2, clipEventsBlob.Value.ClipEvents[0].Events.Length);

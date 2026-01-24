@@ -1,5 +1,6 @@
 ﻿using Unity.Entities;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace DMotion.Samples.StateMachine
 {
@@ -19,7 +20,10 @@ namespace DMotion.Samples.StateMachine
 
         public void OnUpdate(ref SystemState state)
         {
-            var toggleIsRunning = Input.GetKeyDown(KeyCode.Space);
+            var keyboard = Keyboard.current;
+            if (keyboard == null) return;
+
+            var toggleIsRunning = keyboard.spaceKey.wasPressedThisFrame;
 
             foreach (var boolParameters in SystemAPI.Query<DynamicBuffer<BoolParameter>>())
             {

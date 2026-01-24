@@ -1,8 +1,7 @@
-using System;
-using System.Collections.Generic;
 using DMotion.Authoring;
 using Latios;
 using Latios.Authoring;
+using Latios.Kinemation;
 using Latios.Kinemation.Authoring;
 using Unity.Entities;
 
@@ -13,28 +12,16 @@ namespace DMotion.Samples.Common
     {
         public void InitializeBakingForAllWorlds(ref CustomBakingBootstrapContext context)
         {
-            KinemationBakingBootstrap.InstallKinemationBakersAndSystems(ref context);
+            KinemationBakingBootstrap.InstallKinemation(ref context);
             DMotionBakingBootstrap.InstallDMotionBakersAndSystems(ref context);
         }
     }
 
-    [UnityEngine.Scripting.Preserve]
-    public class LatiosEditorBootstrap : ICustomEditorBootstrap
-    {
-        public World InitializeOrModify(World defaultEditorWorld)
-        {
-            var world = new LatiosWorld(defaultEditorWorld.Name);
-
-            var systems =
-                new List<Type>(DefaultWorldInitialization.GetAllSystems(WorldSystemFilterFlags.Default, true));
-            BootstrapTools.InjectSystems(systems, world, world.simulationSystemGroup);
-
-            CoreBootstrap.InstallImprovedTransforms(world);
-            Latios.Kinemation.KinemationBootstrap.InstallKinemation(world);
-
-            return world;
-        }
-    }
+    // NOTE: ICustomEditorBootstrap intentionally omitted.
+    // Installing Kinemation into the default editor world causes GenerateBrgDrawCommandsSystem
+    // to run every frame with no rendering consumer, resulting in JobTempAlloc leak warnings.
+    // ECS preview features should create an isolated world on-demand when needed.
+    // See DMotion Documentation/Features/EcsPreviewAndRigBinding.md Phase 0.
 
     [UnityEngine.Scripting.Preserve]
     public class LatiosBootstrap : ICustomBootstrap
@@ -44,15 +31,17 @@ namespace DMotion.Samples.Common
             var world = new LatiosWorld(defaultWorldName);
             World.DefaultGameObjectInjectionWorld = world;
 
-            var systems = new List<Type>(DefaultWorldInitialization.GetAllSystems(WorldSystemFilterFlags.Default));
-            BootstrapTools.InjectSystems(systems, world, world.simulationSystemGroup);
+            // Get all systems
+            var systems = DefaultWorldInitialization.GetAllSystemTypeIndices(WorldSystemFilterFlags.Default);
 
-            CoreBootstrap.InstallImprovedTransforms(world);
-            Latios.Kinemation.KinemationBootstrap.InstallKinemation(world);
+            // Inject Unity systems first (required for Kinemation)
+            BootstrapTools.InjectUnitySystems(systems, world, world.simulationSystemGroup);
 
-            world.initializationSystemGroup.SortSystems();
-            world.simulationSystemGroup.SortSystems();
-            world.presentationSystemGroup.SortSystems();
+            // Install Kinemation (requires EntitiesGraphicsSystem to exist)
+            KinemationBootstrap.InstallKinemation(world);
+
+            // Inject remaining user systems
+            BootstrapTools.InjectUserSystems(systems, world, world.simulationSystemGroup);
 
             ScriptBehaviourUpdateOrder.AppendWorldToCurrentPlayerLoop(world);
             return true;

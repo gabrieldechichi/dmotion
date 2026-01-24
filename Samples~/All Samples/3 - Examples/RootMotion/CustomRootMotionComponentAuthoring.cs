@@ -15,7 +15,8 @@ namespace DMotion.Samples
     {
         public override void Bake(CustomRootMotionComponentAuthoring authoring)
         {
-            AddComponent<CustomRootMotionComponent>();
+            var entity = GetEntity(TransformUsageFlags.Dynamic);
+            AddComponent<CustomRootMotionComponent>(entity);
         }
     }
 }

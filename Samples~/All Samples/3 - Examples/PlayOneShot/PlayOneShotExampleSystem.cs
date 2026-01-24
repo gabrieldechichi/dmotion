@@ -1,5 +1,6 @@
 using Unity.Entities;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace DMotion.Samples.PlayOneShot
 {
@@ -16,7 +17,10 @@ namespace DMotion.Samples.PlayOneShot
 
         public void OnUpdate(ref SystemState state)
         {
-            var shouldPlayOneShot = Input.GetKeyDown(KeyCode.Space);
+            var keyboard = Keyboard.current;
+            if (keyboard == null) return;
+
+            var shouldPlayOneShot = keyboard.spaceKey.wasPressedThisFrame;
 
             foreach (var (playOneShotRequest, playOneShotExampleComponent) in SystemAPI
                          .Query<RefRW<PlayOneShotRequest>, PlayOneShotExampleComponent>())

@@ -4,7 +4,7 @@ using Unity.Transforms;
 
 namespace DMotion
 {
-    [UpdateInGroup(typeof(TransformSystemGroup))]
+    [UpdateInGroup(typeof(SimulationSystemGroup), OrderLast = true)]
     [UpdateAfter(typeof(AnimationStateMachineSystem))]
     [RequireMatchingQueriesForUpdate]
     [BurstCompile]
@@ -21,9 +21,7 @@ namespace DMotion
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
-            new RaiseAnimationEventsJob()
-            {
-            }.ScheduleParallel();
+            state.Dependency = new RaiseAnimationEventsJob().ScheduleParallel(state.Dependency);
         }
     }
 }

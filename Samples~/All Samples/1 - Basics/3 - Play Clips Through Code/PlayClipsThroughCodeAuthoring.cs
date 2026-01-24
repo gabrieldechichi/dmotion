@@ -49,8 +49,9 @@ namespace DMotion.Samples.PlayClipsThroughCode
             Assert.IsNotNull(authoring.RunClip.Clip, $"Missing run clip");
 
             //Add single clip components to your entity. Those are required to play individual clips
-            AnimationStateMachineConversionUtils.AddSingleClipStateComponents(baker, baker.GetEntity(authoring.Owner),
-                baker.GetEntity(),
+            AnimationStateMachineConversionUtils.AddSingleClipStateComponents(baker,
+                baker.GetEntity(authoring.Owner, TransformUsageFlags.Dynamic),
+                baker.GetEntity(TransformUsageFlags.Dynamic),
                 false, true, RootMotionMode.Disabled);
 
             //Store data we will need on PostProcessBlobRequest
